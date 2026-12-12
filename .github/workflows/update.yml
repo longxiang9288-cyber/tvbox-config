@@ -1,28 +1,34 @@
-name: Validate and refresh TVBox playlist
+name: Validate TVBox subscription index
 on:
+  push:
+    branches: [main]
+    paths: [config.json, .github/workflows/update.yml]
   workflow_dispatch:
-  schedule:
-    - cron: '17 22 * * *'
 permissions:
-  contents: write
-concurrency:
-  group: tvbox-playlist-update
-  cancel-in-progress: false
+  contents: read
 jobs:
-  refresh:
+  validate:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - name: Validate or refresh playlist
-        env:
-          UPSTREAM_M3U_URL: ${{ vars.UPSTREAM_M3U_URL }}
-        run: python3 scripts/update.py
-      - name: Commit approved list changes only
+        with:
+          persist-credentials: false
+      - name: Check the ten unique subscription entries
         run: |
-          if git diff --quiet -- live/channels.m3u; then exit 0; fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- live/channels.m3u
-          git commit -m 'Refresh TVBox playlist'
-          git push
+          python3 - <<'PY'
+          import json
+          from urllib.parse import urlsplit
+          with open("config.json", encoding="utf-8") as f:
+              cfg = json.load(f)
+          entries = cfg["urls"]
+          assert len(entries) == 10
+          assert entries[0]["name"] == "饭太硬"
+          assert len({x["url"] for x in entries}) == 10
+          assert len({x["name"] for x in entries}) == 10
+          for x in entries:
+              u = urlsplit(x["url"])
+              assert u.scheme in ("http", "https") and u.hostname
+              assert not (u.username or u.password or u.query or u.fragment)
+          print("Validated 10 distinct subscription entries.")
+          PY

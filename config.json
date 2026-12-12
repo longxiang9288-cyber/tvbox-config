@@ -1,10 +1,44 @@
 {
-  "sites": [],
-  "lives": [
+  "urls": [
     {
-      "name": "TVBox 测试直播列表",
-      "type": 0,
-      "url": "https://raw.githubusercontent.com/longxiang9288-cyber/tvbox-config/main/live/channels.m3u"
+      "name": "饭太硬",
+      "url": "http://www.饭太硬.com/tv"
+    },
+    {
+      "name": "机缘巧盒凯弟1",
+      "url": "https://jihulab.com/jyqhkd/kd/-/raw/main/kai.json"
+    },
+    {
+      "name": "夏夏影视",
+      "url": "https://11405.kstore.space/xiaye/qk4k.json"
+    },
+    {
+      "name": "王二小（新）",
+      "url": "https://9280.kstore.vip/newwex.json"
+    },
+    {
+      "name": "嗷呜备用",
+      "url": "https://9763.kstore.vip/aowu.json"
+    },
+    {
+      "name": "小马线路",
+      "url": "https://szyyds.cn/tv/x.json"
+    },
+    {
+      "name": "挺好分享",
+      "url": "https://ztha.top/TVBox/thdjk.json"
+    },
+    {
+      "name": "动漫专属",
+      "url": "https://www.yingm.cc/dm/dm.json"
+    },
+    {
+      "name": "幸福年年",
+      "url": "http://150.158.52.248/tgyg/bbm.json"
+    },
+    {
+      "name": "软件小哥",
+      "url": "http://47.96.82.41:5188/svip/svip.json"
     }
   ]
 }
