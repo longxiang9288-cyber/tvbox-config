@@ -1,0 +1,10 @@
+{
+  "sites": [],
+  "lives": [
+    {
+      "name": "TVBox 测试直播列表",
+      "type": 0,
+      "url": "https://raw.githubusercontent.com/longxiang9288-cyber/tvbox-config/main/live/channels.m3u"
+    }
+  ]
+}
