@@ -1,0 +1,11 @@
+{
+  "sites": [],
+  "lives": [
+    {
+      "name": "自动更新直播 · 范明明 IPv6",
+      "type": 0,
+      "url": "https://raw.githubusercontent.com/longxiang9288-cyber/tvbox-config/main/live/my_live.m3u",
+      "playerType": 1
+    }
+  ]
+}

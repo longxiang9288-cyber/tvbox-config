@@ -1,0 +1,55 @@
+name: Sync IPv6 live playlist
+on:
+  schedule:
+    - cron: '0 22 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/sync-live.yml]
+permissions:
+  contents: write
+concurrency:
+  group: sync-live-main
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Fetch and validate the upstream M3U
+        shell: bash
+        run: |
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          base=https://raw.githubusercontent.com/fanmingming/live/main
+          curl -fsS --retry 2 --max-time 40 --max-filesize 2097152 "$base/tv/m3u/ipv6.m3u" -o "$tmp/playlist"
+          python3 - "$tmp/playlist" <<'PY'
+          from pathlib import Path
+          import sys
+          from urllib.parse import urlsplit
+
+          lines = [line.strip() for line in Path(sys.argv[1]).read_text(encoding="utf-8-sig").splitlines() if line.strip()]
+          if not lines or lines[0].split(maxsplit=1)[0] != "#EXTM3U":
+              raise SystemExit("Invalid M3U header; keeping the previous playlist")
+          entries = [lines[i + 1] for i, line in enumerate(lines[:-1]) if line.startswith("#EXTINF:")]
+          if not entries or not all(urlsplit(url).scheme in ("http", "https") and urlsplit(url).hostname for url in entries):
+              raise SystemExit("Invalid or empty M3U entries; keeping the previous playlist")
+          print(f"Validated {len(entries)} playlist entries (not playback).")
+          PY
+          curl -fsS --retry 2 --max-time 40 --max-filesize 262144 "$base/LICENSE" -o "$tmp/license"
+          grep -q 'GNU GENERAL PUBLIC LICENSE' "$tmp/license"
+          mkdir -p live
+          cp "$tmp/playlist" live/my_live.m3u
+          cp "$tmp/license" live/LICENSE
+      - name: Publish only when changed
+        shell: bash
+        run: |
+          git add -- live/my_live.m3u live/LICENSE
+          if git diff --cached --quiet; then
+            echo 'Playlist and license unchanged'
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Sync upstream IPv6 live playlist'
+          git push origin HEAD:main
